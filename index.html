@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script>
+/* ===== 여기 두 줄만 고치시면 됩니다 (따옴표 안의 글자만 바꾸세요) ===== */
+const 교회이름 = "광주영천교회";
+const 유튜브채널ID = "UCGRKjDIPA__f8DL_Y80ZRXg";   // 예: "UC"로 시작하는 24글자
+/* ================================================================= */
+</script>
+<title>실시간 예배</title>
+<meta name="claude:search" content="교회 실시간 예배를 보는 휴대폰용 웹 앱. 로그인 없이 열자마자 화면 맨 위에 유튜브 예배 영상이 나오고, 큰 버튼으로 실시간 예배와 지난 예배를 바꿔 본다. 자주색과 흰색, 큰 글씨, 스테인드글라스 창 그림.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#5a1231">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="실시간 예배">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;900&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1d0912);--ink:light-dark(#1f0d15,#fff4f0);--wine:#5a1231;--btn:light-dark(#5a1231,#ffd9cf);--btnink:light-dark(#fff,#3a0a1f)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 21px/1.6 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:break-word}
+.top{position:sticky;top:0;z-index:2;background:var(--wine);color:#fff}
+h1{margin:0 auto;max-width:760px;padding:12px 18px;font-size:28px;line-height:1.25;font-weight:900}
+.screen{position:relative;max-width:760px;margin:auto;aspect-ratio:16/9;background:#000;overflow:hidden}
+.screen iframe,.screen svg{position:absolute;inset:0;width:100%;height:100%;border:0}
+.note{position:absolute;inset:auto 0 0;margin:0;padding:10px 16px;background:#2b0717;color:#fff;font-size:18px;line-height:1.45;text-align:center}
+main{max-width:760px;margin:auto;padding:20px 18px 36px;display:grid;gap:14px}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button,.yt{min-height:68px;padding:12px;border:3px solid var(--btn);border-radius:14px;background:transparent;color:var(--btn);font-family:inherit;font-size:23px;font-weight:700;line-height:1.3;cursor:pointer;display:grid;place-items:center;text-align:center;text-decoration:none}
+button[aria-pressed=true]{background:var(--btn);color:var(--btnink)}
+:focus-visible{outline:4px solid #e0483e;outline-offset:3px}
+p{margin:0}
+.help{display:grid;gap:10px;margin-top:14px}
+.yt{border-width:2px;font-size:21px;min-height:60px}
+details{border-top:2px solid var(--btn);margin-top:8px}
+summary{padding:16px 0;font-weight:700;cursor:pointer}
+details p+p{margin-top:12px}
+@media(orientation:landscape) and (max-height:560px){.top{position:static}h1{display:none}.screen{max-width:calc(100vh*16/9)}}
+@media(display-mode:standalone){details{display:none}}
+</style>
+</head>
+<body>
+<div class="top">
+  <h1 id="name"></h1>
+  <div class="screen" id="screen">
+    <svg id="art" viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+    <p class="note" id="note" role="status" hidden></p>
+  </div>
+</div>
+<main>
+  <div class="pick">
+    <button id="live" type="button" aria-pressed="true">실시간 예배</button>
+    <button id="past" type="button" aria-pressed="false">지난 예배</button>
+  </div>
+  <div class="help">
+    <p>영상이 안 나올 때는 여기를 누르세요.</p>
+    <a class="yt" id="yt" target="_blank" rel="noopener">유튜브에서 보기</a>
+  </div>
+  <details>
+    <summary>휴대폰 첫 화면에 앱처럼 추가하기</summary>
+    <p><b>삼성·안드로이드:</b> 크롬에서 오른쪽 위 점 세 개를 누르고 ‘홈 화면에 추가’를 누르세요.</p>
+    <p><b>아이폰:</b> 사파리에서 공유 버튼(네모에 위쪽 화살표)을 누르고 ‘홈 화면에 추가’를 누르세요.</p>
+  </details>
+</main>
+<script>
+{
+  const $ = id => document.getElementById(id);
+  $("name").textContent = 교회이름 + " 실시간 예배";
+  document.title = 교회이름 + " 실시간 예배";
+
+  // 영상이 없을 때 보이는 스테인드글라스 창 그림
+  const colors = ["#e0483e", "#f3a6a0", "#3f7fc4", "#ffd9cf", "#8d2a55", "#9cc7ea"];
+  const pane = (x, w, top, k) => {
+    const mid = x + w / 2, id = "w" + k;
+    let s = `<clipPath id="${id}"><path d="M${x} 180V${top + w * .7}Q${x} ${top + w * .2} ${mid} ${top}Q${x + w} ${top + w * .2} ${x + w} ${top + w * .7}V180Z"/></clipPath><g clip-path="url(#${id})" stroke="#2b0717" stroke-width="2.5">`;
+    for (let r = 0; r < 8; r++) for (let c = 0; c < 2; c++) {
+      const a = x + c * w / 2, y = top + r * 24, f = colors[(r * 2 + c * 3 + k) % 6], g = colors[(r + c + k * 2 + 3) % 6];
+      s += `<path fill="${f}" d="M${a} ${y}h${w / 2}L${a} ${y + 24}Z"/><path fill="${g}" d="M${a + w / 2} ${y}v24H${a}Z"/>`;
+    }
+    return s + "</g>";
+  };
+  $("art").innerHTML = `<rect width="320" height="180" fill="#3d0b20"/>` + pane(38, 60, 44, 0) + pane(120, 80, 12, 1) + pane(222, 60, 44, 2) +
+    `<path d="M160 44v72M138 66h44" stroke="#2b0717" stroke-width="15"/><path d="M160 46v68M140 66h40" stroke="#fff" stroke-width="9"/>`;
+
+  const id = 유튜브채널ID.trim(), ok = /^UC[\w-]{22}$/.test(id);
+  const say = t => { $("note").textContent = t; $("note").hidden = !t; };
+  const drop = () => $("screen").querySelector("iframe")?.remove();
+  $("yt").href = ok ? `https://www.youtube.com/channel/${id}/live` : "https://www.youtube.com/";
+
+  // 미리보기 화면처럼 유튜브 영상을 막는 곳에서는 안내 글을 보여 줌
+  document.addEventListener("securitypolicyviolation", e => {
+    if (!/^(frame|child)-src/.test(e.effectiveDirective)) return;
+    drop(); say("미리보기에서는 영상이 막혀 있어요. 아래 ‘유튜브에서 보기’를 눌러 주세요.");
+  });
+
+  const show = mode => {
+    $("live").setAttribute("aria-pressed", mode === "live");
+    $("past").setAttribute("aria-pressed", mode === "past");
+    drop(); say("");
+    if (!id) return say("유튜브 채널을 연결하면 이 자리에 예배 영상이 나옵니다.");
+    if (!ok) return say("유튜브채널ID를 확인해 주세요. UC로 시작하는 24글자입니다.");
+    if (location.protocol === "file:") return say("인터넷에 올린 뒤에 영상이 나옵니다.");
+    const f = document.createElement("iframe");
+    f.title = mode === "live" ? "실시간 예배 영상" : "지난 예배 영상";
+    f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+    f.allowFullscreen = true;
+    f.referrerPolicy = "strict-origin-when-cross-origin";
+    f.src = mode === "live"
+      ? `https://www.youtube.com/embed/live_stream?channel=${id}&playsinline=1&hl=ko`
+      : `https://www.youtube.com/embed/videoseries?list=UULV${id.slice(2)}&playsinline=1&hl=ko`;
+    $("screen").append(f);
+  };
+  $("live").onclick = () => show("live");
+  $("past").onclick = () => show("past");
+  show("live");
+}
+</script>
+</body>
+</html>
